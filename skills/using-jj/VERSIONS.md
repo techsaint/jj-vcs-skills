@@ -1,28 +1,115 @@
 # Version notes (jj CLI)
 
-This pack is written for **jj 0.45.1**. Official docs:
-https://www.jj-vcs.dev/v0.45.1/
+This pack is written for **jj 0.46.0**. Official docs:
+https://www.jj-vcs.dev/v0.46.0/
 
-Check `jj --version`. On **0.45.1**, follow the guides plus **Current line**
+Check `jj --version`. On **0.46.0**, follow the guides plus **Current line**
 below. On an **older** CLI, use the matching section (or install tag
 `using-jj/jj-<that-version>` for a snapshot that does not mention later lines).
 
-Older official manuals: https://www.jj-vcs.dev/v0.45.0/ ·
+Older official manuals: https://www.jj-vcs.dev/v0.45.1/ ·
+https://www.jj-vcs.dev/v0.45.0/ ·
 https://www.jj-vcs.dev/v0.44.0/ ·
 https://www.jj-vcs.dev/v0.43.0/ · https://www.jj-vcs.dev/v0.42.0/ ·
 https://www.jj-vcs.dev/v0.41.0/ · https://www.jj-vcs.dev/v0.40.0/
 
 ---
 
-## Current line — 0.45.1
+## Current line — 0.46.0
 
-**Patch on 0.45.0.** Agent-facing commands and flags are the same (`jj
-converge`, config `--file` / first `--user` file, `jj run` stops on a
-failed child). Official 0.45.1 notes are crate-publish / `cargo install`
-and SHA-256 Git signature storage (`gpgsig-sha256`). Use the 0.45 recipes
-below.
+What 0.46 adds or hardens vs **0.45** (already in the guides unless noted):
 
-What 0.45.0 added vs **0.44** (already in the recipes unless noted):
+### `jj file edit` / `jj file delete` (new)
+
+Edit or delete a file in **any revision** without changing the working
+copy. The revision is rewritten and descendants rebase on top.
+
+```bash
+jj file edit -r <revset> path/to/file   # opens $EDITOR on that revision’s file
+jj file delete -r <revset> path/to/file # removes from that revision
+```
+
+`-r` defaults to `@`. Existing files are opened from the revision’s
+contents; a new file is created if absent. Conflicted files are
+materialized with conflict markers (editing them resolves). On **0.45 and
+older**, these subcommands do not exist.
+
+### `jj workspace add --[no-]colocate` and `jj workspace remove`
+
+- `jj workspace add --colocate` / `--no-colocate` controls whether a Git
+  worktree is created alongside the workspace. Default colocation follows
+  the `git.colocate` config when the current workspace is colocated.
+- `jj workspace remove <WORKSPACES>...` removes the workspace **and its
+  directory** from disk (working-copy state is snapshotted first; the main
+  workspace cannot be removed). `jj workspace forget` stays metadata-only.
+- `jj git colocation status|enable|disable` now work on child workspaces.
+- `jj workspace list` / `root` no longer omit unreachable paths.
+
+On **0.45 and older**, `workspace remove` and `--colocate` do not exist.
+
+### `jj undo` / `jj redo` cross-workspace guard
+
+By default, `jj undo` and `jj redo` **refuse** to undo/redo an operation
+performed in another workspace. Pass `--allow-cross-workspace` to do it
+anyway, or use `jj op revert` for a specific operation. On **0.45 and
+older**, there is no guard and no such flag.
+
+### `jj git push --remote` (repeatable) and `revsets.git-push`
+
+`--remote` can be repeated and takes string patterns (e.g. `--remote '*'`),
+pushing to multiple remotes at once; `git.push` config accepts a pattern or
+array. The default push target is configurable via `revsets.git-push`.
+On **0.45 and older**, `--remote` takes a single remote name.
+
+### `jj bisect run` endpoint checks
+
+Before bisecting, `jj bisect run` verifies `COMMAND` succeeds for every
+revision assumed good and fails for every revision assumed bad (reversed
+with `--find-good`). Pass `--trust-endpoints` to skip the checks. On
+**0.45 and older**, there are no endpoint checks and no such flag.
+
+### `jj run --sparse-patterns`
+
+`copy` (default), `full`, or `empty` — controls sparse patterns in the
+isolated working copies `jj run` creates. On **0.45 and older**, absent.
+
+### Other 0.46 notes
+
+- `jj split` now opens a **single editor session** for the split commits’
+  descriptions (no per-commit prompts).
+- `jj util diff <path1> <path2>` compares files on disk (also `--git`,
+  `--color-words`, `--tool`, `-w`).
+- `aliases.<name>.enabled = false` disables an alias; `ui.editor` accepts
+  `$path` / `$line`; template `List.get()` / `.first()` / `.last()` return
+  `Option<T>` (no out-of-bounds error); `fill` gains `break_words`;
+  `json({...})` map literals; `TreeEntry.normal_value()` / `TreeValue`.
+- `fix.tools.<name>.line-range-args` replaces `line-range-arg`.
+- Minimum `git` is now **2.42.0** (`jj workspace add` uses `git worktree add
+  --orphan`); MSRV 1.97.1.
+
+Still true on 0.46 (from earlier lines): `jj converge`; config `--file` /
+first `--user` file; `jj run` stops on a failed child unless
+`--ignore-errors`; tracked tags; clone `--tag` (not `--fetch-tags`);
+file-search line output; `jj run` oldest-first plus `--passthrough` /
+`--ignore-changes`; `merge_point(x)`; real `jj run` (0.43+); do not use
+removed git-head / git-refs revsets or `refs/heads/…` symbols.
+
+---
+
+## If you are on 0.45.1
+
+Same CLI as 0.45.0 (0.45.1 is a patch: crate-publish / `cargo install` and
+SHA-256 Git signature storage). Apply the 0.45 notes below.
+
+**No** `jj file edit` / `delete`, `workspace remove` / `--colocate`,
+`--allow-cross-workspace`, `--trust-endpoints`, `run --sparse-patterns`,
+or repeatable `git push --remote` (all 0.46+).
+
+---
+
+## If you are on 0.45.0
+
+What 0.45 adds or hardens vs **0.44**:
 
 ### `jj converge`
 
@@ -64,12 +151,6 @@ Still true on 0.45 (from earlier lines): tracked tags; clone `--tag`
 plus `--passthrough` / `--ignore-changes`; `merge_point(x)`; real
 `jj run` (0.43+); do not use removed git-head / git-refs revsets or
 `refs/heads/…` symbols.
-
----
-
-## If you are on 0.45.0
-
-Same recipes as 0.45.1. No `jj converge` / config / `jj run` differences.
 
 ---
 
