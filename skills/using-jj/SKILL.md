@@ -7,12 +7,15 @@ description: Use when working with Jujutsu (jj) version control - provides compr
 
 ## Target version
 
-This pack is written for **jj 0.45.1**. Check `jj --version`. Official docs:
-[v0.45.1](https://www.jj-vcs.dev/v0.45.1/).
+This pack is written for **jj 0.46.0**. Check `jj --version`. Official docs:
+[v0.46.0](https://www.jj-vcs.dev/v0.46.0/).
 
-On 0.45.1, use the guides as-is (same CLI as 0.45.0). New vs **0.44**: **`jj converge`** for
-divergent changes; config `--user` writes the first loaded user file;
-`jj run` stops on a failed child unless `--ignore-errors`. Details:
+On 0.46.0, use the guides as-is. New vs **0.45**: **`jj file edit` /
+`jj file delete`** (edit/delete files in any revision without the working
+copy); **`jj workspace add --[no-]colocate`** and **`jj workspace remove`**;
+**`jj undo`/`jj redo`** refuse cross-workspace ops unless
+`--allow-cross-workspace`; repeatable **`jj git push --remote`**; `jj bisect
+run --trust-endpoints`; `jj run --sparse-patterns`; `jj util diff`. Details:
 [VERSIONS.md](./VERSIONS.md). If you are on an older CLI, use that file (or
 tag `using-jj/jj-<version>`).
 
@@ -64,9 +67,9 @@ If you want to leverage jj's unique power:
 This skill includes seven comprehensive reference documents plus version gates:
 
 ### 0. [VERSIONS.md](./VERSIONS.md)
-**Current line (0.45.1) plus notes if `jj --version` is older**
+**Current line (0.46.0) plus notes if `jj --version` is older**
 
-**Load when:** using **`jj converge`**, tags, **`jj run`**, or an older CLI than 0.45.1.
+**Load when:** using **`jj file edit`/`delete`**, **`jj converge`**, workspace colocation, tags, **`jj run`**, or an older CLI than 0.46.0.
 
 ### 1. [jj-git-command-reference.md](./jj-git-command-reference.md) (23KB)
 **Complete command mappings from git to jj**
@@ -368,9 +371,12 @@ jj git push
    continue)
 10. Divergent change IDs: **`jj converge --no-interactive`** (0.45+); do not
     teach removed git-head / git-refs revsets or `refs/heads/…` symbols
+11. **`jj file edit` / `jj file delete`** rewrite any revision without the
+    working copy (0.46+); **`jj undo`/`jj redo`** refuse cross-workspace ops
+    unless `--allow-cross-workspace` (0.46+)
 
 → See: [jujutsu-workflows.md](./jujutsu-workflows.md) § Common Pitfalls & Gotchas
-→ Older CLI than 0.45.1: [VERSIONS.md](./VERSIONS.md)
+→ Older CLI than 0.46.0: [VERSIONS.md](./VERSIONS.md)
 
 ## Migration Strategies
 
@@ -437,7 +443,7 @@ jj config set --user ui.diff.tool meld
 
 ### Official Resources
 - Website: https://github.com/jj-vcs/jj
-- **Docs for this line:** [0.45.1](https://www.jj-vcs.dev/v0.45.1/) · [tutorial](https://www.jj-vcs.dev/v0.45.1/tutorial/)
+- **Docs for this line:** [0.46.0](https://www.jj-vcs.dev/v0.46.0/) · [tutorial](https://www.jj-vcs.dev/v0.46.0/tutorial/)
 - Unversioned official docs (moves): https://docs.jj-vcs.dev/latest/
 - Older CLI notes / pins: [VERSIONS.md](./VERSIONS.md)
 

@@ -121,6 +121,9 @@ git rebase --continue
    jj rebase -s A -d B  # Oops, wrong target
    jj undo  # Reverts the entire rebase operation
    ```
+   **jj ≥ 0.46:** `jj undo`/`jj redo` refuse operations performed in another
+   workspace by default — pass `--allow-cross-workspace` or use
+   `jj op revert <operation>` (see [VERSIONS.md](./VERSIONS.md)).
 
 2. **Selective Undo**: Undo a specific operation in the past without affecting later ones:
    ```bash
@@ -472,6 +475,7 @@ git rebase --continue
    jj workspace add ../feature-b
    # New working copy, shares all history
    # Can have different commits checked out
+   # jj ≥ 0.46: --colocate / --no-colocate controls Git worktree creation
    ```
 
 2. **Independent Working Copies**: Each workspace can:

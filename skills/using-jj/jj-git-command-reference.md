@@ -334,6 +334,9 @@ jj new main@origin
   (see [VERSIONS.md](./VERSIONS.md))
 - **jj ≥ 0.44:** `--allow-conflicts` permits pushing commits that contain
   conflicts; tags are tracked/untracked like bookmarks (`jj tag track`)
+- **jj ≥ 0.46:** `--remote` is repeatable and matches remote names as
+  string patterns (e.g. `--remote '*'`); default targets come from
+  `revsets.git-push` (see [VERSIONS.md](./VERSIONS.md))
 
 **Examples:**
 ```bash
@@ -644,9 +647,19 @@ jj op log
 ## Collaboration
 
 ### git bisect
-**jj equivalent:** Not yet implemented
+**jj equivalent:** `jj bisect run`
 
-**Note:** Bisect functionality is planned but not yet available in jj.
+**Key differences:**
+- `jj bisect run --range <REVSETS> <COMMAND>` isolates each revision and
+  runs the command; exit status decides good/bad (`--find-good` inverts).
+- **jj ≥ 0.46:** endpoint consistency checks run first — `--trust-endpoints`
+  skips them (see [VERSIONS.md](./VERSIONS.md)).
+
+**Examples:**
+```bash
+jj bisect run --range main..@ -- cargo test
+jj bisect run --range main..@ --find-good -- cargo test
+```
 
 ### git submodule
 **jj equivalent:** Not yet fully implemented
@@ -665,12 +678,14 @@ jj op log
 ```bash
 # Create a new workspace
 jj workspace add ../other-workspace
+# 0.46+: --colocate / --no-colocate controls Git worktree creation
 
 # List workspaces
 jj workspace list
 
-# Remove a workspace
-jj workspace forget ../other-workspace
+# Remove a workspace (0.46+: removes its directory too)
+jj workspace remove other-workspace
+# metadata-only on any line: jj workspace forget other-workspace
 ```
 
 ---
@@ -989,7 +1004,7 @@ jj log -r 'merges()'
 | `git revert` | `jj revert` | |
 | `git reset --hard` | `jj abandon` or `jj restore` | |
 | `git reflog` | `jj op log` | Much more powerful |
-| `git bisect` | Not yet | Planned feature |
+| `git bisect` | `jj bisect run` | 0.46+: endpoint checks (`--trust-endpoints`) |
 | `git blame` | `jj file annotate` | |
 
 ---

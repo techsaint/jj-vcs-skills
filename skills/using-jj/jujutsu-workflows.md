@@ -749,6 +749,21 @@ jj new <branch-tip>
 jj new
 ```
 
+### Editing a File in Any Revision (jj 0.46+)
+
+```bash
+# Edit one file from a specific revision in $EDITOR
+# (rewrites that revision; descendants rebase on top)
+jj file edit -r <revset> path/to/file
+
+# Delete files from a specific revision (no working-copy checkout)
+jj file delete -r <revset> path/to/file
+```
+
+`-r` defaults to `@`; files in conflicted revisions open with conflict
+markers that you can resolve by editing. On **0.45 and older** these
+subcommands do not exist — use `jj edit <revset>` instead.
+
 ### Duplicating Changes
 
 ```bash
@@ -851,9 +866,11 @@ jj edit <different-commit>
 # List workspaces
 jj workspace list
 
-# Remove workspace when done
-jj workspace forget workspace-2
-rm -rf ../repo-workspace-2
+# Remove workspace when done (0.46+: also removes its directory;
+# forget stays metadata-only)
+jj workspace remove workspace-2
+# on 0.45 and older:
+# jj workspace forget workspace-2 && rm -rf ../repo-workspace-2
 ```
 
 **Advantages over git worktree**:
