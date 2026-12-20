@@ -1,13 +1,15 @@
 # Version notes (jj CLI)
 
-This pack is written for **jj 0.46.0**. Official docs:
-https://www.jj-vcs.dev/v0.46.0/
+This pack is written for **jj 0.47.1**. Official docs:
+https://www.jj-vcs.dev/v0.47.1/
 
-Check `jj --version`. On **0.46.0**, follow the guides plus **Current line**
+Check `jj --version`. On **0.47.1**, follow the guides plus **Current line**
 below. On an **older** CLI, use the matching section (or install tag
 `using-jj/jj-<that-version>` for a snapshot that does not mention later lines).
 
-Older official manuals: https://www.jj-vcs.dev/v0.45.1/ ·
+Older official manuals: https://www.jj-vcs.dev/v0.47.0/ ·
+https://www.jj-vcs.dev/v0.46.0/ ·
+https://www.jj-vcs.dev/v0.45.1/ ·
 https://www.jj-vcs.dev/v0.45.0/ ·
 https://www.jj-vcs.dev/v0.44.0/ ·
 https://www.jj-vcs.dev/v0.43.0/ · https://www.jj-vcs.dev/v0.42.0/ ·
@@ -15,11 +17,110 @@ https://www.jj-vcs.dev/v0.41.0/ · https://www.jj-vcs.dev/v0.40.0/
 
 ---
 
-## Current line — 0.46.0
+## Current line — 0.47.1
 
-What 0.46 adds or hardens vs **0.45** (already in the guides unless noted):
+**Patch on 0.47.0.** 0.47.1 fixes a dependency error that broke the official
+**Linux** 0.47.0 builds (the 0.47.0 Linux binary fails revsets with
+`revset-aliases… stack limit reached` — use 0.47.1 on Linux). It also
+deprecates the `git.sign-on-push` boolean in favor of
+`revsets.git-sign-on-push` (default `none()`; `true` migrates to
+`~signed() & mine()`).
 
-### `jj file edit` / `jj file delete` (new)
+What the 0.47 line adds or changes vs **0.46**:
+
+### `jj file search` binary handling
+
+Binary files (a null byte in the first 8000 bytes) now print
+`Binary file matches: <path>` instead of raw bytes. Flags:
+
+```bash
+jj file search --binary-as-text <pattern>   # treat binary files as text
+jj file search --skip-binary <pattern>      # skip binary files
+```
+
+On **0.46 and older**, these flags do not exist (raw bytes could be printed).
+
+### `jj resolve --tool :editor`
+
+Built-in `:editor` merge tool opens the conflicted file with conflict markers
+in `ui.editor` (`$EDITOR`). Unlike other merge tools it supports conflicts
+with **more than two sides**; conflict markers left in the file stay as a
+partially resolved conflict. On **0.46 and older**, no `:editor` tool.
+
+### Non-colocated Git refs: `jj git fetch` / `push`
+
+In **non-colocated** workspaces, `jj git fetch` and `jj git push` no longer
+update remote-tracking Git refs. Run `jj git export` to export remote
+bookmarks to Git. Also `jj git import; jj undo; jj git import` no longer
+re-imports external changes (use `jj git export`); `jj git fetch; jj undo;
+jj git fetch` still works. On **0.46 and older**, fetch/push updated Git
+refs.
+
+### Colocated staging area
+
+In colocated workspaces, `jj describe -r@`, `jj restore --into=@`, etc. no
+longer reset the Git staging area (matching snapshotting). `jj new @-` still
+resets it.
+
+### Workspace and config changes
+
+- `jj workspace add` operations are attributed to the workspace the command
+  ran in, so `jj undo` there undoes them instead of refusing (0.47+).
+- `jj workspace add -r` with an invalid revision no longer leaves a
+  half-created workspace; `jj workspace remove` can remove stale workspaces.
+- `jj config gc` also cleans workspace configs whose paths no longer exist.
+
+### Prompt / sign-on-push notes
+
+- `jj next`, `jj prev`, and `jj converge` accept a change-ID prefix when
+  prompting; the special `q` choice is removed (EOF cancels; `converge` EOF
+  exits with error).
+- `jj git push` with sign-on-push signs commits in a separate operation
+  before pushing. 0.47.1 config key: `revsets.git-sign-on-push`.
+- `jj file search` no longer prints the "early version / not concurrent"
+  warning.
+
+### Other 0.47 notes
+
+- Templates: top-level `revset(revset) -> List<Commit>`;
+  `Commit.contained_in(Stringify)`; `TreeEntry.removed_values()` /
+  `.added_values()`; `TreeValue.object_id()` / `.file_type()` /
+  `.executable()`; `WorkspaceRef.current_workspace()`.
+- `Timestamp.format()` now uses jiff strftime syntax (most directives
+  unchanged; `%v`/`%+` removed; `%c`/`%x`/`%r`/`%f`/`%Z` changed;
+  `json(timestamp)` UTC offset is `+00:00`, not `Z`).
+- Bookmark/tag lists include absent targets for conflicted entries;
+  `.removed_targets()` / `.added_targets()` return `List<Option<Commit>>`.
+- Diff hunk headers include symbol context; deep revset/template nesting is
+  rejected instead of crashing.
+
+Still true on 0.47 (from earlier lines): `jj file edit` / `jj file delete`;
+`jj workspace add --[no-]colocate` / `workspace remove`; `jj undo`/`jj redo`
+cross-workspace guard (`--allow-cross-workspace`); repeatable
+`jj git push --remote` + `revsets.git-push`; `jj bisect run
+--trust-endpoints`; `jj run --sparse-patterns`; `jj util diff`; `jj converge`;
+config `--file` / first `--user` file; `jj run` stops on a failed child unless
+`--ignore-errors`; tracked tags; clone `--tag` (not `--fetch-tags`);
+file-search line output; `jj run` oldest-first plus `--passthrough` /
+`--ignore-changes`; `merge_point(x)`; real `jj run` (0.43+); do not use
+removed git-head / git-refs revsets or `refs/heads/…` symbols.
+
+---
+
+## If you are on 0.47.0
+
+Same CLI as 0.47.1 except: `git.sign-on-push` is still a boolean (0.47.1
+deprecates it for `revsets.git-sign-on-push`), and **the official Linux 0.47.0
+binary is broken** (dependency error; revset aliases fail with `stack limit
+reached`) — prefer 0.47.1 on Linux. Apply the 0.47 notes above.
+
+---
+
+## If you are on 0.46.0
+
+What 0.46 adds or hardens vs **0.45**:
+
+### `jj file edit` / `jj file delete`
 
 Edit or delete a file in **any revision** without changing the working
 copy. The revision is rewritten and descendants rebase on top.

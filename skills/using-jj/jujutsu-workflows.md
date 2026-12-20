@@ -517,6 +517,10 @@ jj status  # Should show "Existing conflicts were resolved"
 # Method 2: Use merge tool
 jj resolve --tool meld  # or your preferred tool
 
+# jj 0.47+: built-in :editor opens conflict markers in $EDITOR
+# and supports conflicts with more than two sides
+jj resolve --tool :editor
+
 # Check resolution worked
 jj log  # Conflict marker (×) should be gone
 ```

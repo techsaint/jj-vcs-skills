@@ -7,17 +7,17 @@ description: Use when working with Jujutsu (jj) version control - provides compr
 
 ## Target version
 
-This pack is written for **jj 0.46.0**. Check `jj --version`. Official docs:
-[v0.46.0](https://www.jj-vcs.dev/v0.46.0/).
+This pack is written for **jj 0.47.1**. Check `jj --version`. Official docs:
+[v0.47.1](https://www.jj-vcs.dev/v0.47.1/).
 
-On 0.46.0, use the guides as-is. New vs **0.45**: **`jj file edit` /
-`jj file delete`** (edit/delete files in any revision without the working
-copy); **`jj workspace add --[no-]colocate`** and **`jj workspace remove`**;
-**`jj undo`/`jj redo`** refuse cross-workspace ops unless
-`--allow-cross-workspace`; repeatable **`jj git push --remote`**; `jj bisect
-run --trust-endpoints`; `jj run --sparse-patterns`; `jj util diff`. Details:
-[VERSIONS.md](./VERSIONS.md). If you are on an older CLI, use that file (or
-tag `using-jj/jj-<version>`).
+On 0.47.1, use the guides as-is. New vs **0.46**: **`jj file search`**
+binary-file handling (`Binary file matches`, `--binary-as-text`,
+`--skip-binary`); **`jj resolve --tool :editor`**; non-colocated `git
+fetch`/`push` no longer update Git refs (use **`jj git export`**); colocated
+`describe -r@`/`restore --into=@` keep the staging area; `jj workspace add`
+undo attribution; `git.sign-on-push` → `revsets.git-sign-on-push` (0.47.1).
+Details: [VERSIONS.md](./VERSIONS.md). If you are on an older CLI, use that
+file (or tag `using-jj/jj-<version>`).
 
 Repo overview: [../../README.md](../../README.md).
 
@@ -67,9 +67,9 @@ If you want to leverage jj's unique power:
 This skill includes seven comprehensive reference documents plus version gates:
 
 ### 0. [VERSIONS.md](./VERSIONS.md)
-**Current line (0.46.0) plus notes if `jj --version` is older**
+**Current line (0.47.1) plus notes if `jj --version` is older**
 
-**Load when:** using **`jj file edit`/`delete`**, **`jj converge`**, workspace colocation, tags, **`jj run`**, or an older CLI than 0.46.0.
+**Load when:** using **`jj file search`**, **`jj resolve`**, **`jj file edit`/`delete`**, **`jj converge`**, workspace colocation, tags, **`jj run`**, or an older CLI than 0.47.1.
 
 ### 1. [jj-git-command-reference.md](./jj-git-command-reference.md) (23KB)
 **Complete command mappings from git to jj**
@@ -374,9 +374,13 @@ jj git push
 11. **`jj file edit` / `jj file delete`** rewrite any revision without the
     working copy (0.46+); **`jj undo`/`jj redo`** refuse cross-workspace ops
     unless `--allow-cross-workspace` (0.46+)
+12. **`jj file search`** reports binary files as `Binary file matches: <path>`
+    (0.47+; `--binary-as-text` / `--skip-binary`). In **non-colocated** repos
+    `jj git fetch`/`push` no longer update Git refs — use `jj git export`
+    (0.47+); `jj resolve --tool :editor` handles multi-sided conflicts (0.47+)
 
 → See: [jujutsu-workflows.md](./jujutsu-workflows.md) § Common Pitfalls & Gotchas
-→ Older CLI than 0.46.0: [VERSIONS.md](./VERSIONS.md)
+→ Older CLI than 0.47.1: [VERSIONS.md](./VERSIONS.md)
 
 ## Migration Strategies
 
@@ -443,7 +447,7 @@ jj config set --user ui.diff.tool meld
 
 ### Official Resources
 - Website: https://github.com/jj-vcs/jj
-- **Docs for this line:** [0.46.0](https://www.jj-vcs.dev/v0.46.0/) · [tutorial](https://www.jj-vcs.dev/v0.46.0/tutorial/)
+- **Docs for this line:** [0.47.1](https://www.jj-vcs.dev/v0.47.1/) · [tutorial](https://www.jj-vcs.dev/v0.47.1/tutorial/)
 - Unversioned official docs (moves): https://docs.jj-vcs.dev/latest/
 - Older CLI notes / pins: [VERSIONS.md](./VERSIONS.md)
 

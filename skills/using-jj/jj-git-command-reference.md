@@ -291,6 +291,9 @@ jj b d feature-x
 - Only supports Git remotes currently
 - Fetches all branches by default
 - Remote-tracking branches are visible as bookmarks with `@<remote>` suffix
+- **jj ≥ 0.47:** in **non-colocated** workspaces, fetch no longer updates
+  remote-tracking Git refs — run `jj git export` to update Git (see
+  [VERSIONS.md](./VERSIONS.md))
 
 **Examples:**
 ```bash
@@ -337,6 +340,9 @@ jj new main@origin
 - **jj ≥ 0.46:** `--remote` is repeatable and matches remote names as
   string patterns (e.g. `--remote '*'`); default targets come from
   `revsets.git-push` (see [VERSIONS.md](./VERSIONS.md))
+- **jj ≥ 0.47:** in **non-colocated** workspaces, push no longer updates
+  remote-tracking Git refs — run `jj git export`; sign-on-push is configured
+  by `revsets.git-sign-on-push` (0.47.1+)
 
 **Examples:**
 ```bash
@@ -449,6 +455,9 @@ jj file annotate src/main.rs
 - Restores files in the working copy from parent commit
 - Can restore from any commit with `--from`
 - Can restore into any commit with `--to`
+- **jj ≥ 0.47:** in colocated repos, `jj restore --into=@` (and
+  `jj describe -r@`) no longer reset the Git staging area; `jj new @-` still
+  does
 
 **Examples:**
 ```bash

@@ -212,6 +212,8 @@ jj git init --git-repo=/path/to/existing/repo my-workspace
 **Non-colocated**: Git repo hidden inside `.jj/repo/store/`
 - Pros: Faster, cleaner separation
 - Cons: Explicit import/export needed with `jj git import/export`
+- **jj ≥ 0.47:** `jj git fetch` / `git push` no longer update remote-tracking
+  Git refs in non-colocated repos — run `jj git export` to update Git
 
 ```toml
 # Disable colocation by default
